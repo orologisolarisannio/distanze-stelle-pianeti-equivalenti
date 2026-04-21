@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scala Sole-Nettuno | Cuore al Centro</title>
+  <meta name="description" content="Calcolatore bilingue per convertire una distanza in scala Sole-Nettuno nelle distanze equivalenti di pianeti, fascia di asteroidi e oggetti lontani." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root, [data-theme="light"] {
+      --bg: #f7f6f2;
+      --surface: #fffdf8;
+      --surface-2: #f1ece4;
+      --text: #2a241c;
+      --muted: #6f6a62;
+      --primary: #0f7c82;
+      --primary-2: #ffb703;
+      --accent: #ff6b6b;
+      --card: #ffffffcc;
+      --border: #d7d1c8;
+      --shadow: 0 14px 35px rgba(31, 34, 44, 0.12);
+      --radius: 24px;
+    }
+    [data-theme="dark"] {
+      --bg: #171614;
+      --surface: #211f1c;
+      --surface-2: #2a2824;
+      --text: #f3eee6;
+      --muted: #c6beb2;
+      --primary: #6ed0d6;
+      --primary-2: #ffd166;
+      --accent: #ff8b8b;
+      --card: #24221fcc;
+      --border: #3a3732;
+      --shadow: 0 14px 35px rgba(0,0,0,0.28);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: 'Nunito', sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(255,183,3,.18), transparent 30%),
+        radial-gradient(circle at top right, rgba(15,124,130,.22), transparent 28%),
+        linear-gradient(180deg, var(--bg), var(--surface-2));
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .4;
+      background-image:
+        radial-gradient(circle at 12% 24%, rgba(255,255,255,.9) 0 1px, transparent 2px),
+        radial-gradient(circle at 80% 16%, rgba(255,255,255,.7) 0 1px, transparent 2px),
+        radial-gradient(circle at 36% 68%, rgba(255,255,255,.8) 0 1.2px, transparent 2px),
+        radial-gradient(circle at 60% 42%, rgba(255,255,255,.7) 0 1px, transparent 2px),
+        radial-gradient(circle at 88% 78%, rgba(255,255,255,.7) 0 1px, transparent 2px);
+    }
+    .wrap { width: min(1180px, calc(100% - 32px)); margin: 0 auto; }
+    header {
+      padding: 20px 0 10px;
+      position: sticky;
+      top: 0;
+      backdrop-filter: blur(12px);
+      background: color-mix(in srgb, var(--bg) 76%, transparent);
+      z-index: 20;
+      border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .logo {
+      width: 48px; height: 48px; border-radius: 16px;
+      display: grid; place-items: center;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      box-shadow: var(--shadow);
+    }
+    .brand svg { width: 28px; height: 28px; color: white; }
+    .brand-text strong {
+      display: block; font-family: 'Baloo 2', cursive; font-size: 1.35rem; line-height: 1;
+    }
+    .brand-text span { color: var(--muted); font-size: .96rem; }
+    .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    button, select, input { font: inherit; }
+    .toggle, .lang {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      min-height: 44px;
+      border-radius: 999px;
+      padding: 0 14px;
+      cursor: pointer;
+    }
+    .hero {
+      padding: 44px 0 26px;
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: 26px;
+      align-items: center;
+    }
+    .hero-card, .panel {
+      background: var(--card);
+      border: 1px solid color-mix(in srgb, var(--border) 82%, transparent);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+    .hero-card { padding: 28px; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: color-mix(in srgb, var(--primary) 12%, var(--surface));
+      color: var(--primary);
+      border: 1px solid color-mix(in srgb, var(--primary) 25%, var(--border));
+      border-radius: 999px; padding: 7px 12px; font-weight: 800;
+    }
+    h1 {
+      font-family: 'Baloo 2', cursive;
+      font-size: clamp(2rem, 4vw, 4.5rem);
+      line-height: .96;
+      margin: 14px 0 14px;
+    }
+    .lead { font-size: 1.08rem; color: var(--muted); max-width: 62ch; }
+    .hero-art {
+      padding: 24px;
+      position: relative;
+      min-height: 320px;
+      overflow: hidden;
+    }
+    .sun {
+      position: absolute; left: 24px; top: 42px;
+      width: 110px; height: 110px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff5b8, #ffb703 55%, #fb8500 80%);
+      box-shadow: 0 0 40px rgba(255,183,3,.65);
+      animation: pulse 4s ease-in-out infinite;
+    }
+    .orbit-line {
+      position: absolute; left: 90px; right: 26px; height: 4px;
+      background: linear-gradient(90deg, color-mix(in srgb, var(--primary-2) 55%, transparent), color-mix(in srgb, var(--primary) 55%, transparent));
+      border-radius: 999px;
+    }
+    .n1 { top: 95px; }
+    .n2 { top: 155px; }
+    .n3 { top: 215px; }
+    .planet-dot {
+      position: absolute; right: 26px; width: 28px; height: 28px; border-radius: 50%;
+      display: grid; place-items: center; font-size: 18px;
+      background: var(--surface); border: 2px solid var(--border);
+    }
+    .p1 { top: 83px; }
+    .p2 { top: 143px; }
+    .p3 { top: 203px; }
+    .floating-note {
+      position: absolute; left: 24px; bottom: 18px; right: 24px;
+      padding: 14px 16px; border-radius: 18px; background: color-mix(in srgb, var(--surface) 85%, transparent);
+      border: 1px solid var(--border); color: var(--muted); font-weight: 700;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap: 24px;
+      padding-bottom: 28px;
+    }
+    .panel { padding: 24px; }
+    .panel h2 {
+      margin: 0 0 14px;
+      font-family: 'Baloo 2', cursive;
+      font-size: clamp(1.4rem, 2vw, 2.2rem);
+      line-height: 1;
+    }
+    .muted { color: var(--muted); }
+    .controls {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .field { display: grid; gap: 7px; }
+    .field label { font-weight: 800; }
+    .field input, .field select {
+      min-height: 48px; border-radius: 16px; border: 1px solid var(--border);
+      background: var(--surface); padding: 0 14px; color: var(--text);
+    }
+    .hint {
+      margin-top: 10px; padding: 12px 14px; border-radius: 16px;
+      background: color-mix(in srgb, var(--primary) 9%, var(--surface));
+      border: 1px dashed color-mix(in srgb, var(--primary) 35%, var(--border));
+      font-size: .97rem;
+    }
+    .results {
+      display: grid; gap: 12px; margin-top: 18px;
+      max-height: 860px; overflow: auto; padding-right: 4px;
+    }
+    .item {
+      display: grid; grid-template-columns: 52px 1fr auto; gap: 14px; align-items: center;
+      padding: 14px; border-radius: 18px; background: color-mix(in srgb, var(--surface) 88%, transparent);
+      border: 1px solid color-mix(in srgb, var(--border) 82%, transparent);
+    }
+    .sticker {
+      width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center;
+      font-size: 28px; background: linear-gradient(135deg, color-mix(in srgb, var(--primary-2) 34%, var(--surface)), color-mix(in srgb, var(--primary) 24%, var(--surface)));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.45);
+    }
+    .item h3 { margin: 0; font-size: 1.05rem; }
+    .item p { margin: 2px 0 0; color: var(--muted); font-size: .94rem; }
+    .value {
+      text-align: right;
+      font-weight: 900;
+      font-size: 1rem;
+      color: var(--primary);
+      min-width: 135px;
+    }
+    .custom-block {
+      margin-top: 18px; padding-top: 18px; border-top: 1px dashed var(--border);
+      display: grid; gap: 12px;
+    }
+    .custom-grid {
+      display: grid; gap: 12px; grid-template-columns: 1.2fr .8fr;
+    }
+    .custom-result {
+      padding: 14px; border-radius: 18px; background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+      border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border)); font-weight: 800;
+    }
+    .timeline {
+      display: grid; gap: 14px; margin-top: 18px;
+    }
+    .step {
+      display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: start;
+      padding: 14px; border-radius: 18px; background: color-mix(in srgb, var(--surface) 88%, transparent);
+      border: 1px solid var(--border);
+    }
+    .step .num {
+      width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center;
+      font-weight: 900; background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: white;
+    }
+    footer {
+      padding: 26px 0 36px; color: var(--muted); text-align: center; font-weight: 700;
+    }
+    .note-box {
+      margin-top: 16px; padding: 14px; border-radius: 16px; border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+    }
+    @keyframes pulse {
+      0%,100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    @media (max-width: 900px) {
+      .hero, .grid, .controls, .custom-grid { grid-template-columns: 1fr; }
+      .hero-art { min-height: 280px; }
+    }
+    @media (max-width: 640px) {
+      .wrap { width: min(100% - 20px, 1180px); }
+      .nav { align-items: flex-start; flex-direction: column; }
+      .actions { width: 100%; }
+      .lang, .toggle { flex: 1; }
+      .item { grid-template-columns: 52px 1fr; }
+      .value { grid-column: 2; text-align: left; min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stars"></div>
+  <header>
+    <div class="wrap nav">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="32" cy="32" r="10" fill="currentColor"/>
+            <path d="M32 4v10M32 50v10M4 32h10M50 32h10M12 12l7 7M45 45l7 7M12 52l7-7M45 19l7-7" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <strong id="brandTitle">Scala Sole-Nettuno</strong>
+          <span id="brandSub">Calcolatore bilingue per GitHub Pages</span>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="lang" id="langBtn" aria-label="Change language">English</button>
+        <button class="toggle" id="themeBtn" aria-label="Change theme">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="hero-card">
+        <div class="eyebrow" id="eyebrow">☀️ Misura il Sistema Solare in scala</div>
+        <h1 id="heroTitle">Se Sole-Nettuno vale 6 metri, dove cadono i pianeti?</h1>
+        <p class="lead" id="heroLead">Inserisci una distanza in centimetri, metri o chilometri per la tratta Sole-Nettuno e ottieni subito le distanze equivalenti di pianeti, fascia di asteroidi e oggetti lontani.</p>
+        <div class="note-box" id="heroNote">Ideale per una pagina GitHub da trasformare poi in QR code per mostre, laboratori e attività divulgative.</div>
+      </div>
+      <div class="hero-art hero-card" aria-hidden="true">
+        <div class="sun"></div>
+        <div class="orbit-line n1"></div>
+        <div class="orbit-line n2"></div>
+        <div class="orbit-line n3"></div>
+        <div class="planet-dot p1">🪐</div>
+        <div class="planet-dot p2">🌍</div>
+        <div class="planet-dot p3">✨</div>
+        <div class="floating-note" id="artNote">La pagina calcola tutto in proporzione usando Nettuno come riferimento finale.</div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="panel">
+        <h2 id="calcTitle">Calcolatore</h2>
+        <p class="muted" id="calcLead">Valore di riferimento: distanza media Sole-Nettuno = 30.1 UA.</p>
+        <div class="controls">
+          <div class="field">
+            <label for="distanceInput" id="labelDistance">Distanza Sole-Nettuno</label>
+            <input id="distanceInput" type="number" min="0" step="any" value="6" />
+          </div>
+          <div class="field">
+            <label for="unitSelect" id="labelUnit">Unità</label>
+            <select id="unitSelect">
+              <option value="cm">cm</option>
+              <option value="m" selected>m</option>
+              <option value="km">km</option>
+            </select>
+          </div>
+        </div>
+        <div class="hint" id="hintText">Esempio: se inserisci 6 m, il sito mostra dove si troverebbero Mercurio, Venere, Terra, Marte, la fascia di asteroidi, Giove, Saturno, Urano e Nettuno.</div>
+
+        <div class="custom-block">
+          <h2 id="customTitle">Oggetto molto lontano</h2>
+          <p class="muted" id="customLead">Scrivi il nome dell'oggetto e la sua distanza dal Sole in unità astronomiche (UA).</p>
+          <div class="custom-grid">
+            <div class="field">
+              <label for="customName" id="customNameLabel">Nome oggetto</label>
+              <input id="customName" type="text" placeholder="Es. Proxima Centauri" />
+            </div>
+            <div class="field">
+              <label for="customAU" id="customAULabel">Distanza dal Sole (UA)</label>
+              <input id="customAU" type="number" min="0" step="any" placeholder="Es. 268000" />
+            </div>
+          </div>
+          <div class="custom-result" id="customResult">Inserisci i dati per vedere la distanza in scala.</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 id="resultsTitle">Distanze equivalenti</h2>
+        <p class="muted" id="resultsLead">Le posizioni qui sotto sono proporzionali al valore inserito.</p>
+        <div class="results" id="results"></div>
+      </div>
+    </section>
+
+    <section class="grid" style="grid-template-columns: 1fr; padding-bottom: 10px;">
+      <div class="panel">
+        <h2 id="howTitle">Come pubblicarla su GitHub</h2>
+        <div class="timeline">
+          <div class="step"><div class="num">1</div><div><strong id="s1t">Crea un repository</strong><div class="muted" id="s1d">Apri GitHub e crea un nuovo repository, ad esempio solar-scale-link.</div></div></div>
+          <div class="step"><div class="num">2</div><div><strong id="s2t">Carica questo file HTML</strong><div class="muted" id="s2d">Inserisci il file nella root del repository oppure rinominalo in index.html.</div></div></div>
+          <div class="step"><div class="num">3</div><div><strong id="s3t">Attiva GitHub Pages</strong><div class="muted" id="s3d">In Settings → Pages scegli il branch principale e la cartella root.</div></div></div>
+          <div class="step"><div class="num">4</div><div><strong id="s4t">Ottieni il link pubblico</strong><div class="muted" id="s4d">GitHub ti fornirà un URL da usare per il QR code della tua attività.</div></div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="footerText">Pagina creata dall'Associazione Cuore al Centro di San Giorgio del Sannio.</footer>
+
+  <script>
+    const data = [
+      { key:'mercury', nameIt:'Mercurio', nameEn:'Mercury', au:0.39, emoji:'☿️', typeIt:'Pianeta roccioso', typeEn:'Rocky planet' },
+      { key:'venus', nameIt:'Venere', nameEn:'Venus', au:0.72, emoji:'♀️', typeIt:'Pianeta roccioso', typeEn:'Rocky planet' },
+      { key:'earth', nameIt:'Terra', nameEn:'Earth', au:1.00, emoji:'🌍', typeIt:'Il nostro pianeta', typeEn:'Our home planet' },
+      { key:'mars', nameIt:'Marte', nameEn:'Mars', au:1.52, emoji:'🔴', typeIt:'Pianeta roccioso', typeEn:'Rocky planet' },
+      { key:'asteroids', nameIt:'Fascia di asteroidi (inizio–fine)', nameEn:'Asteroid belt (inner–outer edge)', auRange:[2.2,3.2], emoji:'🪨', typeIt:'Tra Marte e Giove', typeEn:'Between Mars and Jupiter' },
+      { key:'jupiter', nameIt:'Giove', nameEn:'Jupiter', au:5.20, emoji:'🟠', typeIt:'Gigante gassoso', typeEn:'Gas giant' },
+      { key:'saturn', nameIt:'Saturno', nameEn:'Saturn', au:9.54, emoji:'🪐', typeIt:'Pianeta con anelli', typeEn:'Ringed planet' },
+      { key:'uranus', nameIt:'Urano', nameEn:'Uranus', au:19.2, emoji:'🧊', typeIt:'Gigante ghiacciato', typeEn:'Ice giant' },
+      { key:'neptune', nameIt:'Nettuno', nameEn:'Neptune', au:30.1, emoji:'🔵', typeIt:'Riferimento di scala', typeEn:'Scale reference' },
+      { key:'alpha', nameIt:'Stella vicina: Proxima Centauri', nameEn:'Nearby star: Proxima Centauri', au:268332, emoji:'✨', typeIt:'Esempio extra-solare', typeEn:'Example beyond Solar System' }
+    ];
+
+    const ui = {
+      it: {
+        brandTitle:'Scala Sole-Nettuno', brandSub:'Calcolatore bilingue per GitHub Pages', eyebrow:'☀️ Misura il Sistema Solare in scala',
+        heroTitle:'Se Sole-Nettuno vale 6 metri, dove cadono i pianeti?',
+        heroLead:'Inserisci una distanza in centimetri, metri o chilometri per la tratta Sole-Nettuno e ottieni subito le distanze equivalenti di pianeti, fascia di asteroidi e oggetti lontani.',
+        heroNote:'Ideale per una pagina GitHub da trasformare poi in QR code per mostre, laboratori e attività divulgative.',
+        artNote:'La pagina calcola tutto in proporzione usando Nettuno come riferimento finale.',
+        calcTitle:'Calcolatore', calcLead:'Valore di riferimento: distanza media Sole-Nettuno = 30.1 UA.',
+        labelDistance:'Distanza Sole-Nettuno', labelUnit:'Unità',
+        hintText:'Esempio: se inserisci 6 m, il sito mostra dove si troverebbero Mercurio, Venere, Terra, Marte, la fascia di asteroidi, Giove, Saturno, Urano e Nettuno.',
+        customTitle:'Oggetto molto lontano', customLead:'Scrivi il nome dell'oggetto e la sua distanza dal Sole in unità astronomiche (UA).',
+        customNameLabel:'Nome oggetto', customAULabel:'Distanza dal Sole (UA)',
+        customPlaceholder:'Inserisci i dati per vedere la distanza in scala.',
+        resultsTitle:'Distanze equivalenti', resultsLead:'Le posizioni qui sotto sono proporzionali al valore inserito.',
+        howTitle:'Come pubblicarla su GitHub',
+        s1t:'Crea un repository', s1d:'Apri GitHub e crea un nuovo repository, ad esempio solar-scale-link.',
+        s2t:'Carica questo file HTML', s2d:'Inserisci il file nella root del repository oppure rinominalo in index.html.',
+        s3t:'Attiva GitHub Pages', s3d:'In Settings → Pages scegli il branch principale e la cartella root.',
+        s4t:'Ottieni il link pubblico', s4d:'GitHub ti fornirà un URL da usare per il QR code della tua attività.',
+        footer:'Pagina creata dall'Associazione Cuore al Centro di San Giorgio del Sannio.',
+        unitWord:{cm:'cm',m:'m',km:'km'},
+        distanceLabel:'Distanza dal Sole',
+        rangeLabel:'Intervallo in scala',
+        themeMoon:'🌙', themeSun:'☀️'
+      },
+      en: {
+        brandTitle:'Sun-N eptune Scale', brandSub:'Bilingual calculator for GitHub Pages', eyebrow:'☀️ Measure the Solar System to scale',
+        heroTitle:'If Sun-N eptune equals 6 meters, where would the planets be?',
+        heroLead:'Enter a distance in centimeters, meters, or kilometers for the Sun-N eptune span and instantly get the equivalent distances of planets, the asteroid belt, and distant objects.',
+        heroNote:'Perfect for a GitHub page that you can later turn into a QR code for exhibitions, workshops, and outreach events.',
+        artNote:'The page computes everything proportionally using Neptune as the final reference.',
+        calcTitle:'Calculator', calcLead:'Reference value: average Sun-N eptune distance = 30.1 AU.',
+        labelDistance:'Sun-N eptune distance', labelUnit:'Unit',
+        hintText:'Example: if you enter 6 m, the page shows where Mercury, Venus, Earth, Mars, the asteroid belt, Jupiter, Saturn, Uranus, and Neptune would be.',
+        customTitle:'Very distant object', customLead:'Type the object name and its distance from the Sun in astronomical units (AU).',
+        customNameLabel:'Object name', customAULabel:'Distance from Sun (AU)',
+        customPlaceholder:'Enter the data to see the scaled distance.',
+        resultsTitle:'Equivalent distances', resultsLead:'The positions below are proportional to your input value.',
+        howTitle:'How to publish it on GitHub',
+        s1t:'Create a repository', s1d:'Open GitHub and create a new repository, for example solar-scale-link.',
+        s2t:'Upload this HTML file', s2d:'Place the file in the repository root or rename it to index.html.',
+        s3t:'Enable GitHub Pages', s3d:'In Settings → Pages choose the main branch and the root folder.',
+        s4t:'Get the public link', s4d:'GitHub will give you a public URL to use for your QR code.',
+        footer:'Page created by Associazione Cuore al Centro of San Giorgio del Sannio.',
+        unitWord:{cm:'cm',m:'m',km:'km'},
+        distanceLabel:'Distance from the Sun',
+        rangeLabel:'Scaled range',
+        themeMoon:'🌙', themeSun:'☀️'
+      }
+    };
+
+    const refs = { neptuneAU: 30.1 };
+    const distanceInput = document.getElementById('distanceInput');
+    const unitSelect = document.getElementById('unitSelect');
+    const results = document.getElementById('results');
+    const customName = document.getElementById('customName');
+    const customAU = document.getElementById('customAU');
+    const customResult = document.getElementById('customResult');
+    const themeBtn = document.getElementById('themeBtn');
+    const langBtn = document.getElementById('langBtn');
+    let lang = 'it';
+    let theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', theme);
+    themeBtn.textContent = theme === 'dark' ? ui[lang].themeSun : ui[lang].themeMoon;
+
+    function setTexts() {
+      const t = ui[lang];
+      document.getElementById('brandTitle').textContent = t.brandTitle;
+      document.getElementById('brandSub').textContent = t.brandSub;
+      document.getElementById('eyebrow').textContent = t.eyebrow;
+      document.getElementById('heroTitle').textContent = t.heroTitle;
+      document.getElementById('heroLead').textContent = t.heroLead;
+      document.getElementById('heroNote').textContent = t.heroNote;
+      document.getElementById('artNote').textContent = t.artNote;
+      document.getElementById('calcTitle').textContent = t.calcTitle;
+      document.getElementById('calcLead').textContent = t.calcLead;
+      document.getElementById('labelDistance').textContent = t.labelDistance;
+      document.getElementById('labelUnit').textContent = t.labelUnit;
+      document.getElementById('hintText').textContent = t.hintText;
+      document.getElementById('customTitle').textContent = t.customTitle;
+      document.getElementById('customLead').textContent = t.customLead;
+      document.getElementById('customNameLabel').textContent = t.customNameLabel;
+      document.getElementById('customAULabel').textContent = t.customAULabel;
+      document.getElementById('resultsTitle').textContent = t.resultsTitle;
+      document.getElementById('resultsLead').textContent = t.resultsLead;
+      document.getElementById('howTitle').textContent = t.howTitle;
+      document.getElementById('s1t').textContent = t.s1t;
+      document.getElementById('s1d').textContent = t.s1d;
+      document.getElementById('s2t').textContent = t.s2t;
+      document.getElementById('s2d').textContent = t.s2d;
+      document.getElementById('s3t').textContent = t.s3t;
+      document.getElementById('s3d').textContent = t.s3d;
+      document.getElementById('s4t').textContent = t.s4t;
+      document.getElementById('s4d').textContent = t.s4d;
+      document.getElementById('footerText').textContent = t.footer;
+      customName.placeholder = lang === 'it' ? 'Es. Proxima Centauri' : 'E.g. Proxima Centauri';
+      customAU.placeholder = lang === 'it' ? 'Es. 268000' : 'E.g. 268000';
+      langBtn.textContent = lang === 'it' ? 'English' : 'Italiano';
+      themeBtn.textContent = theme === 'dark' ? t.themeSun : t.themeMoon;
+      render();
+    }
+
+    function formatDistance(meters) {
+      const t = ui[lang];
+      if (meters < 1) return `${(meters * 100).toFixed(2).replace(/\.00$/, '')} ${t.unitWord.cm}`;
+      if (meters < 1000) return `${meters.toFixed(3).replace(/\.0+$/, '').replace(/(\.\d*[1-9])0+$/, '$1')} ${t.unitWord.m}`;
+      return `${(meters / 1000).toFixed(4).replace(/\.0+$/, '').replace(/(\.\d*[1-9])0+$/, '$1')} ${t.unitWord.km}`;
+    }
+
+    function inputToMeters() {
+      const val = parseFloat(distanceInput.value);
+      if (!isFinite(val) || val <= 0) return 0;
+      const unit = unitSelect.value;
+      if (unit === 'cm') return val / 100;
+      if (unit === 'km') return val * 1000;
+      return val;
+    }
+
+    function render() {
+      const t = ui[lang];
+      const baseMeters = inputToMeters();
+      results.innerHTML = '';
+      if (!baseMeters) return;
+      data.forEach(obj => {
+        const card = document.createElement('article');
+        card.className = 'item';
+        const title = lang === 'it' ? obj.nameIt : obj.nameEn;
+        const type = lang === 'it' ? obj.typeIt : obj.typeEn;
+        let valueHTML = '';
+        let detail = '';
+        if (obj.auRange) {
+          const inner = baseMeters * (obj.auRange[0] / refs.neptuneAU);
+          const outer = baseMeters * (obj.auRange[1] / refs.neptuneAU);
+          valueHTML = `${formatDistance(inner)} → ${formatDistance(outer)}`;
+          detail = `${t.rangeLabel}: ${obj.auRange[0]}–${obj.auRange[1]} AU`;
+        } else {
+          const scaled = baseMeters * (obj.au / refs.neptuneAU);
+          valueHTML = formatDistance(scaled);
+          detail = `${t.distanceLabel}: ${obj.au} AU`;
+        }
+        card.innerHTML = `
+          <div class="sticker" aria-hidden="true">${obj.emoji}</div>
+          <div>
+            <h3>${title}</h3>
+            <p>${type} · ${detail}</p>
+          </div>
+          <div class="value">${valueHTML}</div>
+        `;
+        results.appendChild(card);
+      });
+      updateCustom();
+    }
+
+    function updateCustom() {
+      const t = ui[lang];
+      const baseMeters = inputToMeters();
+      const au = parseFloat(customAU.value);
+      const name = customName.value.trim();
+      if (!baseMeters || !isFinite(au) || au <= 0 || !name) {
+        customResult.textContent = t.customPlaceholder;
+        return;
+      }
+      const scaled = baseMeters * (au / refs.neptuneAU);
+      customResult.textContent = `${name}: ${formatDistance(scaled)}`;
+    }
+
+    distanceInput.addEventListener('input', render);
+    unitSelect.addEventListener('change', render);
+    customName.addEventListener('input', updateCustom);
+    customAU.addEventListener('input', updateCustom);
+    langBtn.addEventListener('click', () => {
+      lang = lang === 'it' ? 'en' : 'it';
+      setTexts();
+    });
+    themeBtn.addEventListener('click', () => {
+      theme = theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+      themeBtn.textContent = theme === 'dark' ? ui[lang].themeSun : ui[lang].themeMoon;
+    });
+    setTexts();
+  </script>
+</body>
+</html>
